@@ -32,6 +32,8 @@ class ChatBot: #functions forget after they return so we created a class
         self.history.append({'role':'assistant', 'content': response.output_text})
         return response.output_text
 
+    def clear_history(self):
+        del self.history
 
 bot = ChatBot(
     model = "deepseek-flash",
