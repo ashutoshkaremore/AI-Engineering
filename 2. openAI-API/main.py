@@ -7,7 +7,7 @@ load_dotenv()
 api_key = os.getenv("OPENAI_API_KEY")
 
 client = OpenAI(api_key=api_key)
-user_input = input("User:")
+user_input = input("User: ")
 
 response = client.responses.create(
     model = "gpt-6-luna",
