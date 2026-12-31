@@ -4,19 +4,41 @@ from openai import OpenAI
 
 load_dotenv()
 
-api_key = os.getenv("OPENAI_API_KEY")
-
-client = OpenAI(api_key=api_key)
-user_input = input("User: ")
-
-response = client.responses.create(
-    model = "gpt-6-luna",
-    instructions = "You are a helpful assistant",
-    input = user_input,
-    temperature = 1.2,
-    top_p = 0.9,
-    reasoning = {'effort':'none'},
-    text = {'verbosity':'low'},
+client = OpenAI(
+    api_key= os.getenv("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com",
 )
 
-print('Assistant: ',response.output_text )
+
+class ChatBot: #functions forget after they return so we created a class
+    def __init__(self, model:str = "deepseek-flash", instructions:str = "You are a helpful assistant") -> None:
+        self.model = model
+        self.instructions = instructions
+        self.history: list[dict[str, str]] = []
+
+    def chat(self, prompt:str, temperature:float = 1) -> str:
+
+        self.history.append({'role':'user', 'content': prompt})
+
+        response = client.responses.create(
+        model = self.model,
+        instructions = self.instructions,
+        input = self.history,
+        temperature = temperature,
+        top_p = 0.9,
+        reasoning = {'effort':'none'},
+        text = {'verbosity':'low'},
+    )   
+        self.history.append({'role':'assistant', 'content': response.output_text})
+        return response.output_text
+
+
+bot = ChatBot(
+    model = "deepseek-flash",
+    instructions="You are a helpful assistant for Ashutosh"
+    )
+
+while True:
+    print("Assistant:", bot.chat(prompt=input("User: ")))
+
+
